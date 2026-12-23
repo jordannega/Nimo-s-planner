@@ -1,0 +1,256 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidConfidence(val) {
+      return val is string && val in ['NONE', 'PRACTICING', 'MASTERED'];
+    }
+
+    function isValidMistakeType(val) {
+      return val is string && val in [
+        'Concept Gap',
+        'Algebra / Sign Error',
+        'Formula Forgotten',
+        'Setup / Strategy',
+        'Careless / Time Pressure'
+      ];
+    }
+
+    function isValidBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidSubject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 30 &&
+             isValidHex(data.accentHex) &&
+             (!('sourceLabel' in data) || (data.sourceLabel is string && data.sourceLabel.size() <= 60)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSubjectSection(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.order is int && data.order >= 0 && data.order <= 20 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.tag is string && data.tag.size() >= 1 && data.tag.size() <= 24 &&
+             isValidHex(data.colorHex) &&
+             data.side is string && data.side in ['LEFT', 'RIGHT'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 400)) &&
+             isValidBoundedStringList(data.topicIds, 40) &&
+             isValidBoundedStringList(data.topicTitles, 40) &&
+             data.topicIds.size() == data.topicTitles.size() &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTopicProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.completed is bool &&
+             isValidConfidence(data.confidence) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 4000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomTopic(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.sectionId is string && isValidId(data.sectionId) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.completed is bool &&
+             isValidConfidence(data.confidence) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 4000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidErrorLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 100 &&
+             data.problem is string && data.problem.size() >= 1 && data.problem.size() <= 100 &&
+             isValidMistakeType(data.mistakeType) &&
+             data.dueDate is string && data.dueDate.size() == 10 && data.dueDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+             data.resolved is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Built-in Calculus subject data (backwards compatible) ---
+    match /users/{userId}/topicProgress/{topicId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(topicId);
+
+      allow create: if isOwner(userId) && isValidId(topicId) &&
+                       incoming().keys().hasAll(['userId', 'completed', 'confidence', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'completed', 'confidence', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidTopicProgress(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(topicId) &&
+                       isValidTopicProgress(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'confidence', 'note', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(topicId);
+    }
+
+    match /users/{userId}/customTopics/{topicId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(topicId);
+
+      allow create: if isOwner(userId) && isValidId(topicId) &&
+                       incoming().keys().hasAll(['userId', 'sectionId', 'title', 'completed', 'confidence', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'sectionId', 'title', 'completed', 'confidence', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidCustomTopic(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(topicId) &&
+                       isValidCustomTopic(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().sectionId == existing().sectionId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'completed', 'confidence', 'note', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(topicId);
+    }
+
+    match /users/{userId}/errorLogs/{logId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(logId);
+
+      allow create: if isOwner(userId) && isValidId(logId) &&
+                       incoming().keys().hasAll(['userId', 'chapter', 'problem', 'mistakeType', 'dueDate', 'resolved', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'chapter', 'problem', 'mistakeType', 'dueDate', 'notes', 'resolved', 'createdAt', 'updatedAt']) &&
+                       isValidErrorLog(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(logId) &&
+                       isValidErrorLog(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['chapter', 'problem', 'mistakeType', 'dueDate', 'notes', 'resolved', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(logId);
+    }
+
+    // --- User-created subjects ---
+    match /users/{userId}/subjects/{subjectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(subjectId);
+
+      allow create: if isOwner(userId) && isValidId(subjectId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'subtitle', 'accentHex', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'subtitle', 'accentHex', 'sourceLabel', 'createdAt', 'updatedAt']) &&
+                       isValidSubject(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(subjectId) &&
+                       isValidSubject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subtitle', 'accentHex', 'sourceLabel', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(subjectId);
+
+      match /sections/{sectionId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(sectionId);
+
+        allow create: if isOwner(userId) && isValidId(subjectId) && isValidId(sectionId) &&
+                         incoming().keys().hasAll(['userId', 'order', 'title', 'tag', 'colorHex', 'side', 'topicIds', 'topicTitles', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'order', 'title', 'tag', 'colorHex', 'side', 'note', 'topicIds', 'topicTitles', 'createdAt', 'updatedAt']) &&
+                         isValidSubjectSection(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(subjectId) && isValidId(sectionId) &&
+                         isValidSubjectSection(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['order', 'title', 'tag', 'colorHex', 'side', 'note', 'topicIds', 'topicTitles', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(sectionId);
+      }
+
+      match /topicProgress/{topicId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(topicId);
+
+        allow create: if isOwner(userId) && isValidId(subjectId) && isValidId(topicId) &&
+                         incoming().keys().hasAll(['userId', 'completed', 'confidence', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'completed', 'confidence', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidTopicProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(subjectId) && isValidId(topicId) &&
+                         isValidTopicProgress(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'confidence', 'note', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /customTopics/{topicId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(topicId);
+
+        allow create: if isOwner(userId) && isValidId(subjectId) && isValidId(topicId) &&
+                         incoming().keys().hasAll(['userId', 'sectionId', 'title', 'completed', 'confidence', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sectionId', 'title', 'completed', 'confidence', 'note', 'createdAt', 'updatedAt']) &&
+                         isValidCustomTopic(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(subjectId) && isValidId(topicId) &&
+                         isValidCustomTopic(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sectionId == existing().sectionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'completed', 'confidence', 'note', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(topicId);
+      }
+
+      match /errorLogs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+
+        allow create: if isOwner(userId) && isValidId(subjectId) && isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'chapter', 'problem', 'mistakeType', 'dueDate', 'resolved', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'chapter', 'problem', 'mistakeType', 'dueDate', 'notes', 'resolved', 'createdAt', 'updatedAt']) &&
+                         isValidErrorLog(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(subjectId) && isValidId(logId) &&
+                         isValidErrorLog(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['chapter', 'problem', 'mistakeType', 'dueDate', 'notes', 'resolved', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

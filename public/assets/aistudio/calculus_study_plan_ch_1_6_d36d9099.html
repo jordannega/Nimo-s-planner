@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus Study Plan · Ch. 1–6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #1a1b26;
+      --bg-secondary: #16161e;
+      --bg-card: #24283b;
+      --bg-elevated: #292e42;
+      --border: #3b4261;
+      --text-main: #c0caf5;
+      --text-muted: #787c99;
+      --blue: #7aa2f7;
+      --purple: #bb9af7;
+      --green: #9ece6a;
+      --orange: #ff9e64;
+      --red: #f7768e;
+      --cyan: #7dcfff;
+      --yellow: #e0af68;
+      --pink: #ff79c6;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Subtle dot grid for mind map */
+    .mindmap-bg {
+      background-color: #16161e;
+      background-image: radial-gradient(#2f354f 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #16161e; }
+    ::-webkit-scrollbar-thumb { background: #3b4261; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #565f89; }
+
+    /* Glow accents */
+    .glow-blue { box-shadow: 0 0 20px rgba(122, 162, 247, 0.2); }
+    .node-shadow { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+
+    /* Smooth transitions */
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom checkbox */
+    .calc-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      border-radius: 5px;
+      border: 2px solid #565f89;
+      background: #1a1b26;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .calc-check:hover { border-color: var(--blue); }
+    .calc-check:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .calc-check:checked::after {
+      content: '';
+      width: 5px;
+      height: 9px;
+      border: solid #1a1b26;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    /* Drawer & Modal backdrop */
+    .backdrop-blur-dark {
+      background: rgba(15, 16, 24, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Prevent text selection while panning mind map */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 border-b border-[#3b4261] bg-[#16161e]/95 backdrop-blur">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Progress -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7aa2f7] to-[#bb9af7] flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-5 h-5 text-[#1a1b26]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 4H9a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h9" />
+            <path d="M9 12h7" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#c0caf5] truncate">
+            Calculus Study Plan <span class="text-[#7aa2f7] font-mono-code text-xs sm:text-sm font-medium ml-1">Ch. 1–6</span>
+          </h1>
+          <div class="flex items-center gap-2 mt-0.5">
+            <div class="w-28 sm:w-44 h-2 bg-[#24283b] rounded-full overflow-hidden border border-[#3b4261]">
+              <div id="overallProgressBar" class="h-full bg-gradient-to-r from-[#7aa2f7] via-[#bb9af7] to-[#9ece6a] transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="overallProgressText" class="text-[11px] sm:text-xs font-mono-code text-[#9ece6a] font-semibold">0%</span>
+            <span id="overallCountText" class="text-[11px] text-[#787c99] hidden sm:inline">(0 / 0)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer Widget -->
+      <div class="flex items-center gap-2 bg-[#24283b] border border-[#3b4261] rounded-xl px-3 py-1.5">
+        <span id="timerLabel" class="hidden md:inline text-[10px] uppercase tracking-wider font-semibold text-[#bb9af7]">Focus</span>
+        <span id="timerDisplay" class="font-mono-code text-sm sm:text-base font-bold text-[#c0caf5] w-14 text-center">25:00</span>
+        <div class="flex items-center gap-1">
+          <button id="timerToggleBtn" onclick="toggleTimer()" title="Start / Pause Timer" class="px-2 py-1 rounded-lg bg-[#7aa2f7]/20 hover:bg-[#7aa2f7]/35 text-[#7aa2f7] text-xs font-semibold transition">Start</button>
+          <button onclick="resetTimer()" title="Reset Timer" class="p-1 rounded-lg hover:bg-[#3b4261] text-[#787c99] hover:text-[#c0caf5] transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <select id="timerPreset" onchange="changeTimerPreset(this.value)" class="bg-[#1a1b26] border border-[#3b4261] text-[#c0caf5] text-[11px] rounded-lg px-1.5 py-1 outline-none focus:border-[#7aa2f7]">
+            <option value="25">25m Focus</option>
+            <option value="15">15m Timed</option>
+            <option value="45">45m Exam</option>
+            <option value="5">5m Break</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="flex items-center gap-1 bg-[#24283b] border border-[#3b4261] rounded-xl p-1">
+        <button id="tabDashboard" onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button id="tabMindmap" onclick="switchView('mindmap')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M9.5 10.5L5.7 7.3M14.5 10.5l3.8-3.2M9.5 13.5l-3.8 3.2M14.5 13.5l3.8 3.2"/></svg>
+          <span>Mind Map</span>
+        </button>
+        <button id="tabErrorLog" onclick="switchView('errorlog')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          <span>Error Log</span>
+          <span id="errorCountBadge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-[#f7768e]/20 text-[#f7768e] font-mono-code">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ===================== DASHBOARD VIEW ===================== -->
+    <section id="viewDashboard" class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 fade-in">
+      <!-- Stats Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-4">
+          <div class="text-xs text-[#787c99] font-medium">Completed Topics</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="statCompleted" class="text-2xl font-bold font-mono-code text-[#9ece6a]">0</span>
+            <span id="statTotal" class="text-xs text-[#787c99] font-mono-code">/ 0</span>
+          </div>
+        </div>
+        <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-4">
+          <div class="text-xs text-[#787c99] font-medium">Mastered</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="statMastered" class="text-2xl font-bold font-mono-code text-[#bb9af7]">0</span>
+            <span class="text-[11px] text-[#bb9af7]/80">confidence</span>
+          </div>
+        </div>
+        <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-4">
+          <div class="text-xs text-[#787c99] font-medium">Practicing</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="statPracticing" class="text-2xl font-bold font-mono-code text-[#ff9e64]">0</span>
+            <span class="text-[11px] text-[#ff9e64]/80">in progress</span>
+          </div>
+        </div>
+        <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-4">
+          <div class="text-xs text-[#787c99] font-medium">Open Error Logs</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="statOpenErrors" class="text-2xl font-bold font-mono-code text-[#f7768e]">0</span>
+            <span class="text-[11px] text-[#f7768e]/80">3-day redo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Search, Filters, Export/Reset -->
+      <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-3 sm:p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <!-- Search -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-[#787c99] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchInput" type="text" oninput="renderDashboard()" placeholder="Search topics, chapters, or notes..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] placeholder-[#565f89] outline-none focus:border-[#7aa2f7] transition" />
+          </div>
+          <!-- Status Filter -->
+          <select id="statusFilter" onchange="renderDashboard()" class="px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] outline-none focus:border-[#7aa2f7]">
+            <option value="all">All Statuses</option>
+            <option value="remaining">Remaining</option>
+            <option value="completed">Completed</option>
+            <option value="mastered">Mastered Only</option>
+            <option value="practicing">Practicing Only</option>
+          </select>
+          <!-- Tag Filter -->
+          <select id="tagFilter" onchange="renderDashboard()" class="px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] outline-none focus:border-[#7aa2f7]">
+            <option value="all">All Tags / Weeks</option>
+            <option value="#Strategy">#Strategy</option>
+            <option value="#Week 1">#Week 1</option>
+            <option value="#Week 2">#Week 2</option>
+            <option value="#Week 3">#Week 3</option>
+            <option value="#Week 4">#Week 4</option>
+            <option value="#Week 5">#Week 5</option>
+            <option value="#Week 6">#Week 6</option>
+            <option value="#Ongoing">#Ongoing</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="expandAllChapters(true)" class="px-2.5 py-1.5 rounded-lg bg-[#1a1b26] hover:bg-[#292e42] border border-[#3b4261] text-xs font-medium text-[#c0caf5] transition">Expand All</button>
+          <button onclick="expandAllChapters(false)" class="px-2.5 py-1.5 rounded-lg bg-[#1a1b26] hover:bg-[#292e42] border border-[#3b4261] text-xs font-medium text-[#c0caf5] transition">Collapse All</button>
+          <button onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-[#7aa2f7]/20 hover:bg-[#7aa2f7]/35 border border-[#7aa2f7]/40 text-xs font-semibold text-[#7aa2f7] transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export JSON
+          </button>
+          <button onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-[#f7768e]/15 hover:bg-[#f7768e]/30 border border-[#f7768e]/40 text-xs font-semibold text-[#f7768e] transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Chapters Container -->
+      <div id="chaptersContainer" class="grid grid-cols-1 xl:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ===================== MIND MAP VIEW ===================== -->
+    <section id="viewMindmap" class="hidden flex-1 flex flex-col relative">
+      <!-- Floating Controls -->
+      <div class="absolute top-4 left-4 z-20 flex flex-wrap items-center gap-2 bg-[#24283b]/95 border border-[#3b4261] rounded-xl p-1.5 shadow-xl backdrop-blur">
+        <button onclick="zoomMindMap(0.15)" title="Zoom In" class="p-2 rounded-lg hover:bg-[#3b4261] text-[#c0caf5] transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+        </button>
+        <span id="zoomPercent" class="text-xs font-mono-code text-[#7aa2f7] w-11 text-center font-semibold">85%</span>
+        <button onclick="zoomMindMap(-0.15)" title="Zoom Out" class="p-2 rounded-lg hover:bg-[#3b4261] text-[#c0caf5] transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg>
+        </button>
+        <div class="w-px h-5 bg-[#3b4261] mx-0.5"></div>
+        <button onclick="resetMindMapView()" class="px-2.5 py-1.5 rounded-lg hover:bg-[#3b4261] text-xs font-semibold text-[#c0caf5] transition">Center</button>
+        <button onclick="toggleAllMindMapBranches()" class="px-2.5 py-1.5 rounded-lg bg-[#7aa2f7]/20 hover:bg-[#7aa2f7]/35 text-xs font-semibold text-[#7aa2f7] transition">Toggle All</button>
+      </div>
+
+      <div class="absolute bottom-4 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#24283b]/90 border border-[#3b4261] rounded-xl px-3 py-1.5 text-[11px] text-[#787c99] backdrop-blur">
+        <span>Drag to pan</span>
+        <span>•</span>
+        <span>Scroll to zoom</span>
+        <span>•</span>
+        <span>Click branch to collapse</span>
+        <span>•</span>
+        <span>Click topic to check off</span>
+      </div>
+
+      <!-- Canvas Viewport -->
+      <div id="mindmapViewport" class="mindmap-bg flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing no-select" style="min-height: calc(100vh - 70px);">
+        <div id="mindmapStage" class="absolute top-0 left-0 origin-top-left" style="width: 2400px; height: 1550px;">
+          <svg id="mindmapLines" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+          <div id="mindmapNodes" class="absolute inset-0 w-full h-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ERROR LOG VIEW ===================== -->
+    <section id="viewErrorLog" class="hidden max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-[#c0caf5] flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#f7768e]"></span>
+            Error Log of Missed Problems
+          </h2>
+          <p class="text-xs sm:text-sm text-[#787c99] mt-1">Track missed exercises, mistake patterns, and automatically schedule a 3-day redo reminder (Item 1.4 &amp; 8.2).</p>
+        </div>
+      </div>
+
+      <!-- Add Error Form -->
+      <form onsubmit="addErrorLog(event)" class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-4 sm:p-5 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#787c99] uppercase tracking-wider mb-1">Chapter / Section</label>
+            <select id="errChapter" required class="w-full px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] outline-none focus:border-[#f7768e]">
+              <option value="Ch 1 · Functions & Models">Ch 1 · Functions & Models</option>
+              <option value="Ch 2 · Limits & Derivatives">Ch 2 · Limits & Derivatives</option>
+              <option value="Ch 3 · Differentiation Rules">Ch 3 · Differentiation Rules</option>
+              <option value="Ch 4 · Applications of Differentiation">Ch 4 · Applications of Differentiation</option>
+              <option value="Ch 5 · Integrals">Ch 5 · Integrals</option>
+              <option value="Ch 6 · Applications of Integration">Ch 6 · Applications of Integration</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#787c99] uppercase tracking-wider mb-1">Problem # / Ref</label>
+            <input id="errProblem" type="text" required placeholder="e.g. §3.4 #42" class="w-full px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] placeholder-[#565f89] outline-none focus:border-[#f7768e]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#787c99] uppercase tracking-wider mb-1">Mistake Type</label>
+            <select id="errType" class="w-full px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] outline-none focus:border-[#f7768e]">
+              <option value="Concept Gap">Concept Gap</option>
+              <option value="Algebra / Sign Error">Algebra / Sign Error</option>
+              <option value="Formula Forgotten">Formula Forgotten</option>
+              <option value="Setup / Strategy">Setup / Strategy</option>
+              <option value="Careless / Time Pressure">Careless / Time Pressure</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#787c99] uppercase tracking-wider mb-1">3-Day Redo Due Date</label>
+            <input id="errDueDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] outline-none focus:border-[#f7768e]" />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold text-[#787c99] uppercase tracking-wider mb-1">What went wrong &amp; key takeaway</label>
+            <input id="errNotes" type="text" placeholder="e.g. Forgot inner derivative when applying Chain Rule to ln(sin(x^2))" class="w-full px-3 py-2 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] placeholder-[#565f89] outline-none focus:border-[#f7768e]" />
+          </div>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#f7768e] hover:bg-[#ff8ea2] text-[#1a1b26] font-bold text-sm transition shadow-lg shrink-0">
+            + Log Problem
+          </button>
+        </div>
+      </form>
+
+      <!-- Error Log Table / Cards -->
+      <div id="errorLogList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ===================== NOTE DRAWER / MODAL ===================== -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-dark">
+    <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-[#3b4261] flex items-start justify-between gap-3">
+        <div>
+          <span id="noteModalChapter" class="text-[11px] font-mono-code text-[#7aa2f7] uppercase tracking-wider"></span>
+          <h3 id="noteModalTitle" class="text-base font-bold text-[#c0caf5] mt-0.5"></h3>
+        </div>
+        <button onclick="closeNoteModal()" class="p-1.5 rounded-lg hover:bg-[#3b4261] text-[#787c99] hover:text-[#c0caf5]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-5">
+        <label class="block text-xs font-semibold text-[#787c99] mb-2">Formulas, tough examples, or reminders</label>
+        <textarea id="noteModalTextarea" rows="7" placeholder="Write key formulas, shortcuts, page references, or questions to revisit..." class="w-full p-3 rounded-xl bg-[#1a1b26] border border-[#3b4261] text-sm text-[#c0caf5] placeholder-[#565f89] font-mono-code outline-none focus:border-[#7aa2f7] resize-y"></textarea>
+        <div class="flex items-center justify-between mt-4">
+          <span class="text-[11px] text-[#787c99]">Saved locally to your browser</span>
+          <div class="flex items-center gap-2">
+            <button onclick="closeNoteModal()" class="px-3.5 py-2 rounded-xl bg-[#1a1b26] hover:bg-[#292e42] border border-[#3b4261] text-xs font-semibold text-[#c0caf5]">Cancel</button>
+            <button onclick="saveTopicNote()" class="px-4 py-2 rounded-xl bg-[#7aa2f7] hover:bg-[#8fb4ff] text-[#1a1b26] text-xs font-bold transition">Save Note</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESET CONFIRM MODAL ===================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-dark">
+    <div class="bg-[#24283b] border border-[#f7768e]/40 rounded-2xl w-full max-w-sm shadow-2xl p-5 fade-in">
+      <h3 class="text-base font-bold text-[#c0caf5]">Reset Progress?</h3>
+      <p class="text-xs text-[#787c99] mt-2 leading-relaxed">This will clear all checked checkboxes and confidence ratings. Your topic notes, custom tasks, and error logs will be kept safe.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl bg-[#1a1b26] hover:bg-[#292e42] border border-[#3b4261] text-xs font-semibold text-[#c0caf5]">Cancel</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-[#f7768e] hover:bg-[#ff8ea2] text-[#1a1b26] text-xs font-bold transition">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#24283b] border border-[#7aa2f7] text-[#c0caf5] px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 fade-in">
+    <span class="w-2 h-2 rounded-full bg-[#9ece6a]"></span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'calculus_study_plan_v1';
+
+    // Exact content matching the user's markdown and mind map
+    const DEFAULT_SECTIONS = [
+      {
+        id: 'sec-1',
+        num: '1',
+        title: 'How to Study',
+        tag: '#Strategy',
+        color: '#f7768e',
+        side: 'right',
+        note: '',
+        items: [
+          { id: '1.1', text: '1.1. Active recall over re-reading' },
+          { id: '1.2', text: '1.2. Spaced repetition schedule' },
+          { id: '1.3', text: '1.3. Work examples before exercises' },
+          { id: '1.4', text: '1.4. Error log of missed problems' },
+          { id: '1.5', text: '1.5. Timed practice sets' }
+        ]
+      },
+      {
+        id: 'sec-2',
+        num: '2',
+        title: 'Ch 1 · Functions & Models',
+        tag: '#Week 1',
+        color: '#ff79c6',
+        side: 'right',
+        note: 'Pages 7–76. Focus: function representations, transformations, and the catalog of elementary functions — everything later chapters assume.',
+        items: [
+          { id: '2.1', text: '1.1 Four Ways to Represent a Function' },
+          { id: '2.2', text: '1.2 Mathematical Models: Catalog of Functions' },
+          { id: '2.3', text: '1.3 New Functions from Old Functions' },
+          { id: '2.4', text: '1.4 Exponential Functions' },
+          { id: '2.5', text: '1.5 Inverse Functions & Logarithms' },
+          { id: '2.6', text: 'Review + Principles of Problem Solving' }
+        ]
+      },
+      {
+        id: 'sec-3',
+        num: '3',
+        title: 'Ch 2 · Limits & Derivatives',
+        tag: '#Week 2',
+        color: '#bb9af7',
+        side: 'right',
+        note: 'Pages 77–172. Focus: limit laws, continuity, and the derivative as a limit — the conceptual foundation for all of differentiation.',
+        items: [
+          { id: '3.1', text: '2.1 The Tangent and Velocity Problems' },
+          { id: '3.2', text: '2.2 The Limit of a Function' },
+          { id: '3.3', text: '2.3 Calculating Limits Using the Limit Laws' },
+          { id: '3.4', text: '2.4 The Precise Definition of a Limit' },
+          { id: '3.5', text: '2.5 Continuity' },
+          { id: '3.6', text: '2.6 Limits at Infinity; Horizontal Asymptotes' },
+          { id: '3.7', text: '2.7 Derivatives and Rates of Change' },
+          { id: '3.8', text: '2.8 The Derivative as a Function' },
+          { id: '3.9', text: 'Review + Problems Plus' }
+        ]
+      },
+      {
+        id: 'sec-4',
+        num: '4',
+        title: 'Ch 3 · Differentiation Rules',
+        tag: '#Week 3',
+        color: '#f7768e',
+        side: 'right',
+        note: 'Pages 173–278. Focus: fluency with rules — this is the chapter where speed and accuracy matter most. Drill until automatic.',
+        items: [
+          { id: '4.1', text: '3.1 Derivatives of Polynomials & Exponentials' },
+          { id: '4.2', text: '3.2 The Product and Quotient Rules' },
+          { id: '4.3', text: '3.3 Derivatives of Trigonometric Functions' },
+          { id: '4.4', text: '3.4 The Chain Rule' },
+          { id: '4.5', text: '3.5 Implicit Differentiation' },
+          { id: '4.6', text: '3.6 Derivatives of Log & Inverse Trig Functions' },
+          { id: '4.7', text: '3.7 Rates of Change in the Sciences' },
+          { id: '4.8', text: '3.8 Exponential Growth and Decay' },
+          { id: '4.9', text: '3.9 Related Rates' },
+          { id: '4.10', text: '3.10 Linear Approximations & Differentials' },
+          { id: '4.11', text: '3.11 Hyperbolic Functions' },
+          { id: '4.12', text: 'Review + Problems Plus' }
+        ]
+      },
+      {
+        id: 'sec-5',
+        num: '5',
+        title: 'Ch 4 · Applications of Differentiation',
+        tag: '#Week 4',
+        color: '#ff9e64',
+        side: 'left',
+        note: 'Pages 279–370. Focus: using derivatives to analyze and sketch functions and to solve optimization problems — the most exam-heavy chapter.',
+        items: [
+          { id: '5.1', text: '4.1 Maximum and Minimum Values' },
+          { id: '5.2', text: '4.2 The Mean Value Theorem' },
+          { id: '5.3', text: '4.3 What Derivatives Tell Us About Graphs' },
+          { id: '5.4', text: "4.4 Indeterminate Forms & l'Hôpital's Rule" },
+          { id: '5.5', text: '4.5 Summary of Curve Sketching' },
+          { id: '5.6', text: '4.6 Graphing with Calculus and Technology' },
+          { id: '5.7', text: '4.7 Optimization Problems' },
+          { id: '5.8', text: "4.8 Newton's Method" },
+          { id: '5.9', text: '4.9 Antiderivatives' },
+          { id: '5.10', text: 'Review' }
+        ]
+      },
+      {
+        id: 'sec-6',
+        num: '6',
+        title: 'Ch 5 · Integrals',
+        tag: '#Week 5',
+        color: '#e0af68',
+        side: 'left',
+        note: 'Pages 371–434. Focus: the definite integral as a limit of sums, and the Fundamental Theorem of Calculus linking derivatives and integrals.',
+        items: [
+          { id: '6.1', text: '5.1 The Area and Distance Problems' },
+          { id: '6.2', text: '5.2 The Definite Integral' },
+          { id: '6.3', text: '5.3 The Fundamental Theorem of Calculus' },
+          { id: '6.4', text: '5.4 Indefinite Integrals & Net Change' },
+          { id: '6.5', text: '5.5 The Substitution Rule' },
+          { id: '6.6', text: 'Review + Problems Plus' }
+        ]
+      },
+      {
+        id: 'sec-7',
+        num: '7',
+        title: 'Ch 6 · Applications of Integration',
+        tag: '#Week 6',
+        color: '#9ece6a',
+        side: 'left',
+        note: 'Pages 435–481. Focus: setting up integrals for areas, volumes, work, and average value — practice choosing the right method (disks vs shells).',
+        items: [
+          { id: '7.1', text: '6.1 Areas Between Curves' },
+          { id: '7.2', text: '6.2 Volumes' },
+          { id: '7.3', text: '6.3 Volumes by Cylindrical Shells' },
+          { id: '7.4', text: '6.4 Work' },
+          { id: '7.5', text: '6.5 Average Value of a Function' },
+          { id: '7.6', text: 'Review + Problems Plus' }
+        ]
+      },
+      {
+        id: 'sec-8',
+        num: '8',
+        title: 'Self-Check & Review',
+        tag: '#Ongoing',
+        color: '#7dcfff',
+        side: 'left',
+        note: '',
+        items: [
+          { id: '8.1', text: '8.1. Weekly self-test under timed conditions' },
+          { id: '8.2', text: '8.2. Redo every missed problem after 3 days' },
+          { id: '8.3', text: '8.3. Rewrite key formulas from memory' },
+          { id: '8.4', text: '8.4. Past exam papers, full length' },
+          { id: '8.5', text: '8.5. Teach each concept aloud (Feynman technique)' }
+        ]
+      }
+    ];
+
+    // App State
+    let state = {
+      checked: {},       // itemId -> boolean
+      confidence: {},    // itemId -> 'none' | 'practicing' | 'mastered'
+      notes: {},         // itemId -> string
+      customItems: {},   // sectionId -> [{id, text}]
+      collapsed: {},     // sectionId -> boolean (Dashboard)
+      mmCollapsed: {},   // sectionId -> boolean (Mind Map)
+      errorLogs: []      // [{id, chapter, problem, type, dueDate, notes, resolved}]
+    };
+
+    let currentView = 'dashboard';
+    let activeNoteItemId = null;
+
+    // Timer state
+    let timerSeconds = 25 * 60;
+    let timerInitial = 25 * 60;
+    let timerInterval = null;
+
+    // Mind map pan/zoom state
+    let mmScale = 0.85;
+    let mmPanX = 0;
+    let mmPanY = 0;
+    let mmDragging = false;
+    let mmStartX = 0;
+    let mmStartY = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    function getSectionItems(section) {
+      const custom = state.customItems[section.id] || [];
+      return [...section.items, ...custom];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // View Switching
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('viewDashboard').classList.toggle('hidden', view !== 'dashboard');
+      document.getElementById('viewMindmap').classList.toggle('hidden', view !== 'mindmap');
+      document.getElementById('viewErrorLog').classList.toggle('hidden', view !== 'errorlog');
+
+      const tabs = {
+        dashboard: 'tabDashboard',
+        mindmap: 'tabMindmap',
+        errorlog: 'tabErrorLog'
+      };
+      Object.entries(tabs).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (key === view) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-[#7aa2f7] text-[#1a1b26] shadow';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-[#787c99] hover:text-[#c0caf5] hover:bg-[#1a1b26]';
+        }
+      });
+
+      if (view === 'mindmap') {
+        renderMindMap();
+        if (!window._mmCenteredOnce) {
+          resetMindMapView();
+          window._mmCenteredOnce = true;
+        }
+      } else if (view === 'errorlog') {
+        renderErrorLogs();
+      } else {
+        renderDashboard();
+      }
+    }
+
+    // Toggle item checkbox
+    function toggleCheck(itemId) {
+      state.checked[itemId] = !state.checked[itemId];
+      if (state.checked[itemId] && (!state.confidence[itemId] || state.confidence[itemId] === 'none')) {
+        state.confidence[itemId] = 'mastered';
+      }
+      saveState();
+      updateStats();
+      if (currentView === 'dashboard') renderDashboard();
+      if (currentView === 'mindmap') renderMindMap();
+    }
+
+    // Cycle confidence status
+    function cycleConfidence(itemId) {
+      const order = ['none', 'practicing', 'mastered'];
+      const cur = state.confidence[itemId] || 'none';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      state.confidence[itemId] = next;
+      if (next === 'mastered') state.checked[itemId] = true;
+      saveState();
+      updateStats();
+      renderDashboard();
+    }
+
+    function getConfidenceBadge(status) {
+      if (status === 'mastered') {
+        return { label: 'Mastered', cls: 'bg-[#9ece6a]/15 text-[#9ece6a] border-[#9ece6a]/30' };
+      }
+      if (status === 'practicing') {
+        return { label: 'Practicing', cls: 'bg-[#ff9e64]/15 text-[#ff9e64] border-[#ff9e64]/30' };
+      }
+      return { label: 'Not Started', cls: 'bg-[#1a1b26] text-[#787c99] border-[#3b4261]' };
+    }
+
+    // Update header + dashboard stats
+    function updateStats() {
+      let total = 0, completed = 0, mastered = 0, practicing = 0;
+      DEFAULT_SECTIONS.forEach(sec => {
+        getSectionItems(sec).forEach(it => {
+          total++;
+          if (state.checked[it.id]) completed++;
+          if (state.confidence[it.id] === 'mastered') mastered++;
+          if (state.confidence[it.id] === 'practicing') practicing++;
+        });
+      });
+
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('overallProgressText').textContent = `${pct}%`;
+      document.getElementById('overallCountText').textContent = `(${completed} / ${total})`;
+
+      const openErrors = state.errorLogs.filter(e => !e.resolved).length;
+      document.getElementById('statCompleted').textContent = completed;
+      document.getElementById('statTotal').textContent = `/ ${total}`;
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statPracticing').textContent = practicing;
+      document.getElementById('statOpenErrors').textContent = openErrors;
+      document.getElementById('errorCountBadge').textContent = openErrors;
+    }
+
+    // Render Dashboard Cards
+    function renderDashboard() {
+      updateStats();
+      const query = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const tagFilter = document.getElementById('tagFilter').value;
+      const container = document.getElementById('chaptersContainer');
+
+      let html = '';
+      DEFAULT_SECTIONS.forEach(sec => {
+        if (tagFilter !== 'all' && sec.tag !== tagFilter) return;
+
+        const allItems = getSectionItems(sec);
+        const doneCount = allItems.filter(i => state.checked[i.id]).length;
+        const pct = allItems.length ? Math.round((doneCount / allItems.length) * 100) : 0;
+        const isCollapsed = !!state.collapsed[sec.id];
+
+        const filteredItems = allItems.filter(it => {
+          const isDone = !!state.checked[it.id];
+          const conf = state.confidence[it.id] || 'none';
+          const noteText = (state.notes[it.id] || '').toLowerCase();
+          if (statusFilter === 'completed' && !isDone) return false;
+          if (statusFilter === 'remaining' && isDone) return false;
+          if (statusFilter === 'mastered' && conf !== 'mastered') return false;
+          if (statusFilter === 'practicing' && conf !== 'practicing') return false;
+          if (query) {
+            const matchText = it.text.toLowerCase().includes(query);
+            const matchSec = sec.title.toLowerCase().includes(query) || sec.tag.toLowerCase().includes(query);
+            const matchNote = noteText.includes(query);
+            if (!matchText && !matchSec && !matchNote) return false;
+          }
+          return true;
+        });
+
+        if (filteredItems.length === 0 && (query || statusFilter !== 'all')) return;
+
+        html += `
+          <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl overflow-hidden flex flex-col transition hover:border-[#565f89]">
+            <!-- Card Header -->
+            <div class="p-4 sm:p-5 border-b border-[#3b4261]/70 cursor-pointer select-none" onclick="toggleChapterCollapse('${sec.id}')">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-mono-code font-semibold border" style="color:${sec.color}; border-color:${sec.color}55; background:${sec.color}18;">${sec.tag}</span>
+                    <span class="text-xs font-mono-code text-[#787c99]">${doneCount}/${allItems.length} done</span>
+                  </div>
+                  <h2 class="text-base sm:text-lg font-bold text-[#c0caf5] flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sec.color}"></span>
+                    <span class="truncate">${escapeHtml(sec.title)}</span>
+                  </h2>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-sm font-mono-code font-bold" style="color:${sec.color}">${pct}%</span>
+                  <svg class="w-4 h-4 text-[#787c99] transition-transform ${isCollapsed ? '-rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+              </div>
+              <!-- Progress Bar -->
+              <div class="w-full h-1.5 bg-[#1a1b26] rounded-full overflow-hidden mt-3">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${sec.color}"></div>
+              </div>
+              ${sec.note ? `<p class="text-xs text-[#a9b1d6] bg-[#1a1b26]/70 border-l-2 rounded-r-lg px-3 py-2 mt-3 leading-relaxed" style="border-color:${sec.color}">${escapeHtml(sec.note)}</p>` : ''}
+            </div>
+
+            <!-- Items List -->
+            <div class="${isCollapsed ? 'hidden' : 'p-3 sm:p-4 space-y-1.5 flex-1 flex flex-col'}">
+              ${filteredItems.map(it => {
+                const isDone = !!state.checked[it.id];
+                const conf = state.confidence[it.id] || 'none';
+                const badge = getConfidenceBadge(conf);
+                const hasNote = !!(state.notes[it.id] && state.notes[it.id].trim());
+                return `
+                  <div class="group flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#292e42] transition ${isDone ? 'opacity-75' : ''}">
+                    <input type="checkbox" class="calc-check" ${isDone ? 'checked' : ''} onchange="toggleCheck('${it.id}')" />
+                    <span onclick="toggleCheck('${it.id}')" class="flex-1 text-sm cursor-pointer select-none ${isDone ? 'line-through text-[#787c99]' : 'text-[#c0caf5]'}">${escapeHtml(it.text)}</span>
+                    <button onclick="cycleConfidence('${it.id}')" title="Click to cycle confidence" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ${badge.cls}">
+                      ${badge.label}
+                    </button>
+                    <button onclick="openNoteModal('${it.id}', '${escapeAttr(sec.title)}', '${escapeAttr(it.text)}')" title="${hasNote ? 'View / Edit Note' : 'Add Note'}" class="p-1.5 rounded-lg transition ${hasNote ? 'text-[#e0af68] bg-[#e0af68]/15' : 'text-[#565f89] hover:text-[#7aa2f7] hover:bg-[#1a1b26]'}">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${hasNote ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+
+              <!-- Add Custom Task -->
+              <form onsubmit="addCustomItem(event, '${sec.id}')" class="pt-2 mt-auto flex items-center gap-2">
+                <input id="custom-${sec.id}" type="text" placeholder="+ Add custom subtopic or drill..." class="flex-1 px-3 py-1.5 rounded-lg bg-[#1a1b26] border border-[#3b4261]/70 text-xs text-[#c0caf5] placeholder-[#565f89] outline-none focus:border-[#7aa2f7]" />
+                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#1a1b26] hover:bg-[#7aa2f7]/20 border border-[#3b4261] text-xs font-semibold text-[#7aa2f7] transition">Add</button>
+              </form>
+            </div>
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `<div class="col-span-full text-center py-16 bg-[#24283b] border border-[#3b4261] rounded-2xl">
+          <p class="text-sm text-[#787c99]">No topics match your current filter or search query.</p>
+        </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function toggleChapterCollapse(secId) {
+      state.collapsed[secId] = !state.collapsed[secId];
+      saveState();
+      renderDashboard();
+    }
+
+    function expandAllChapters(expand) {
+      DEFAULT_SECTIONS.forEach(s => { state.collapsed[s.id] = !expand; });
+      saveState();
+      renderDashboard();
+    }
+
+    function addCustomItem(e, secId) {
+      e.preventDefault();
+      const input = document.getElementById(`custom-${secId}`);
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.customItems[secId]) state.customItems[secId] = [];
+      state.customItems[secId].push({
+        id: `c-${Date.now()}`,
+        text: val
+      });
+      input.value = '';
+      saveState();
+      renderDashboard();
+      showToast('Custom topic added');
+    }
+
+    // Topic Notes Modal
+    function openNoteModal(itemId, chapterTitle, itemText) {
+      activeNoteItemId = itemId;
+      document.getElementById('noteModalChapter').textContent = chapterTitle;
+      document.getElementById('noteModalTitle').textContent = itemText;
+      document.getElementById('noteModalTextarea').value = state.notes[itemId] || '';
+      document.getElementById('noteModal').classList.remove('hidden');
+      document.getElementById('noteModalTextarea').focus();
+    }
+
+    function closeNoteModal() {
+      document.getElementById('noteModal').classList.add('hidden');
+      activeNoteItemId = null;
+    }
+
+    function saveTopicNote() {
+      if (!activeNoteItemId) return;
+      const val = document.getElementById('noteModalTextarea').value;
+      state.notes[activeNoteItemId] = val;
+      saveState();
+      closeNoteModal();
+      renderDashboard();
+      if (currentView === 'mindmap') renderMindMap();
+      showToast('Note saved');
+    }
+
+    // Export & Reset
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `calculus-study-plan-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    }
+
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmResetProgress() {
+      state.checked = {};
+      state.confidence = {};
+      saveState();
+      closeResetModal();
+      renderDashboard();
+      if (currentView === 'mindmap') renderMindMap();
+      showToast('Progress reset');
+    }
+
+    // ===================== MIND MAP RENDERER =====================
+    function renderMindMap() {
+      const svg = document.getElementById('mindmapLines');
+      const nodesDiv = document.getElementById('mindmapNodes');
+      const centerX = 1200;
+      const centerY = 770;
+
+      // Layout coordinates for left and right branches
+      const rightSecs = DEFAULT_SECTIONS.filter(s => s.side === 'right');
+      const leftSecs = DEFAULT_SECTIONS.filter(s => s.side === 'left');
+
+      const rightY = [190, 440, 740, 1140];
+      const leftY = [230, 560, 880, 1210];
+
+      let paths = '';
+      let html = '';
+
+      // Center Node
+      html += `
+        <div style="left:${centerX - 115}px; top:${centerY - 34}px; width:230px;" class="absolute z-10 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#24283b] to-[#292e42] border-2 border-[#7aa2f7] text-center node-shadow glow-blue">
+          <div class="text-sm font-extrabold text-[#c0caf5] tracking-tight">Calculus Study Plan</div>
+          <div class="text-[11px] font-mono-code text-[#7aa2f7] mt-0.5">Ch. 1–6 · Interactive Map</div>
+        </div>
+      `;
+
+      const drawSide = (secs, yList, isRight) => {
+        secs.forEach((sec, idx) => {
+          const branchX = isRight ? centerX + 340 : centerX - 340;
+          const branchY = yList[idx];
+          const isCollapsed = !!state.mmCollapsed[sec.id];
+          const items = getSectionItems(sec);
+          const done = items.filter(i => state.checked[i.id]).length;
+
+          // Curve from Center to Branch
+          const startX = isRight ? centerX + 115 : centerX - 115;
+          const endX = isRight ? branchX - 125 : branchX + 125;
+          const c1x = isRight ? startX + 100 : startX - 100;
+          const c2x = isRight ? endX - 90 : endX + 90;
+          paths += `<path d="M ${startX} ${centerY} C ${c1x} ${centerY}, ${c2x} ${branchY}, ${endX} ${branchY}" fill="none" stroke="${sec.color}" stroke-width="3" stroke-opacity="0.75" />`;
+
+          // Branch Card
+          html += `
+            <div onclick="toggleMindMapBranch('${sec.id}')" style="left:${branchX - 125}px; top:${branchY - 38}px; width:250px; border-color:${sec.color};" class="absolute z-10 px-4 py-2.5 rounded-xl bg-[#24283b] border-2 cursor-pointer node-shadow hover:scale-[1.03] transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#c0caf5] truncate">${escapeHtml(sec.title)}</span>
+                <span class="text-[10px] font-mono-code text-[#787c99]">${isCollapsed ? '+' : '−'}</span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <span class="text-[10px] font-mono-code px-1.5 py-0.5 rounded" style="color:${sec.color}; background:${sec.color}1f;">${sec.tag}</span>
+                <span class="text-[10px] font-mono-code text-[#9ece6a]">${done}/${items.length}</span>
+              </div>
+            </div>
+          `;
+
+          // Leaf items
+          if (!isCollapsed) {
+            const spacing = 36;
+            const totalH = (items.length - 1) * spacing;
+            const startY = branchY - totalH / 2;
+            const leafX = isRight ? branchX + 205 : branchX - 205;
+            const bExitX = isRight ? branchX + 125 : branchX - 125;
+
+            items.forEach((it, i) => {
+              const ly = startY + i * spacing;
+              const isDone = !!state.checked[it.id];
+              const lc1 = isRight ? bExitX + 35 : bExitX - 35;
+              const lc2 = isRight ? leafX - 35 : leafX + 35;
+              paths += `<path d="M ${bExitX} ${branchY} C ${lc1} ${branchY}, ${lc2} ${ly}, ${leafX} ${ly}" fill="none" stroke="${sec.color}" stroke-width="1.6" stroke-opacity="0.55" />`;
+
+              const styleLeft = isRight ? `${leafX}px` : `${leafX - 300}px`;
+              html += `
+                <div onclick="event.stopPropagation(); toggleCheck('${it.id}')" style="left:${styleLeft}; top:${ly - 13}px; max-width:300px;" class="absolute z-10 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#1a1b26]/95 border border-[#3b4261] hover:border-[#7aa2f7] cursor-pointer transition text-[11px] whitespace-nowrap">
+                  <span class="w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 ${isDone ? 'bg-[#9ece6a] border-[#9ece6a] text-[#1a1b26]' : 'border-[#565f89]'} text-[9px] font-bold">${isDone ? '✓' : ''}</span>
+                  <span class="truncate ${isDone ? 'line-through text-[#787c99]' : 'text-[#c0caf5]'}">${escapeHtml(it.text)}</span>
+                </div>
+              `;
+            });
+          }
+        });
+      };
+
+      drawSide(rightSecs, rightY, true);
+      drawSide(leftSecs, leftY, false);
+
+      svg.innerHTML = paths;
+      nodesDiv.innerHTML = html;
+      applyMindMapTransform();
+    }
+
+    function toggleMindMapBranch(secId) {
+      state.mmCollapsed[secId] = !state.mmCollapsed[secId];
+      saveState();
+      renderMindMap();
+    }
+
+    function toggleAllMindMapBranches() {
+      const anyExpanded = DEFAULT_SECTIONS.some(s => !state.mmCollapsed[s.id]);
+      DEFAULT_SECTIONS.forEach(s => { state.mmCollapsed[s.id] = anyExpanded; });
+      saveState();
+      renderMindMap();
+    }
+
+    function applyMindMapTransform() {
+      const stage = document.getElementById('mindmapStage');
+      stage.style.transform = `translate(${mmPanX}px, ${mmPanY}px) scale(${mmScale})`;
+      document.getElementById('zoomPercent').textContent = `${Math.round(mmScale * 100)}%`;
+    }
+
+    function zoomMindMap(delta) {
+      mmScale = Math.min(1.6, Math.max(0.35, mmScale + delta));
+      applyMindMapTransform();
+    }
+
+    function resetMindMapView() {
+      const vp = document.getElementById('mindmapViewport');
+      const rect = vp.getBoundingClientRect();
+      mmScale = rect.width < 768 ? 0.45 : 0.72;
+      mmPanX = rect.width / 2 - 1200 * mmScale;
+      mmPanY = rect.height / 2 - 770 * mmScale;
+      applyMindMapTransform();
+    }
+
+    function initMindMapEvents() {
+      const vp = document.getElementById('mindmapViewport');
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        mmDragging = true;
+        mmStartX = e.clientX - mmPanX;
+        mmStartY = e.clientY - mmPanY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!mmDragging) return;
+        mmPanX = e.clientX - mmStartX;
+        mmPanY = e.clientY - mmStartY;
+        applyMindMapTransform();
+      });
+      window.addEventListener('mouseup', () => { mmDragging = false; });
+
+      // Touch pan
+      vp.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          mmDragging = true;
+          mmStartX = e.touches[0].clientX - mmPanX;
+          mmStartY = e.touches[0].clientY - mmPanY;
+        }
+      }, { passive: true });
+      vp.addEventListener('touchmove', (e) => {
+        if (!mmDragging || e.touches.length !== 1) return;
+        mmPanX = e.touches[0].clientX - mmStartX;
+        mmPanY = e.touches[0].clientY - mmStartY;
+        applyMindMapTransform();
+      }, { passive: true });
+      vp.addEventListener('touchend', () => { mmDragging = false; });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        zoomMindMap(delta);
+      }, { passive: false });
+    }
+
+    // ===================== ERROR LOG =====================
+    function setDefaultErrorDueDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      document.getElementById('errDueDate').value = d.toISOString().slice(0, 10);
+    }
+
+    function addErrorLog(e) {
+      e.preventDefault();
+      const entry = {
+        id: 'err-' + Date.now(),
+        chapter: document.getElementById('errChapter').value,
+        problem: document.getElementById('errProblem').value.trim(),
+        type: document.getElementById('errType').value,
+        dueDate: document.getElementById('errDueDate').value,
+        notes: document.getElementById('errNotes').value.trim(),
+        resolved: false
+      };
+      state.errorLogs.unshift(entry);
+      saveState();
+      document.getElementById('errProblem').value = '';
+      document.getElementById('errNotes').value = '';
+      setDefaultErrorDueDate();
+      renderErrorLogs();
+      updateStats();
+      showToast('Added to Error Log');
+    }
+
+    function toggleErrorResolved(id) {
+      const item = state.errorLogs.find(e => e.id === id);
+      if (item) {
+        item.resolved = !item.resolved;
+        saveState();
+        renderErrorLogs();
+        updateStats();
+      }
+    }
+
+    function deleteErrorLog(id) {
+      state.errorLogs = state.errorLogs.filter(e => e.id !== id);
+      saveState();
+      renderErrorLogs();
+      updateStats();
+      showToast('Entry removed');
+    }
+
+    function renderErrorLogs() {
+      const list = document.getElementById('errorLogList');
+      if (state.errorLogs.length === 0) {
+        list.innerHTML = `
+          <div class="bg-[#24283b] border border-[#3b4261] rounded-2xl p-10 text-center">
+            <p class="text-sm text-[#c0caf5] font-semibold">No missed problems logged yet.</p>
+            <p class="text-xs text-[#787c99] mt-1">Log your first tricky problem above to track it for your 3-day redo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.errorLogs.map(err => `
+        <div class="bg-[#24283b] border ${err.resolved ? 'border-[#9ece6a]/30 opacity-70' : 'border-[#3b4261]'} rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <input type="checkbox" class="calc-check mt-0.5" ${err.resolved ? 'checked' : ''} onchange="toggleErrorResolved('${err.id}')" />
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold font-mono-code ${err.resolved ? 'line-through text-[#787c99]' : 'text-[#c0caf5]'}">${escapeHtml(err.problem)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#7aa2f7]/15 text-[#7aa2f7] border border-[#7aa2f7]/30">${escapeHtml(err.chapter)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#f7768e]/15 text-[#f7768e] border border-[#f7768e]/30">${escapeHtml(err.type)}</span>
+              </div>
+              ${err.notes ? `<p class="text-xs text-[#a9b1d6] mt-1.5">${escapeHtml(err.notes)}</p>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 self-end sm:self-center">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-[#787c99]">Redo Due</div>
+              <div class="text-xs font-mono-code text-[#e0af68] font-semibold">${escapeHtml(err.dueDate)}</div>
+            </div>
+            <button onclick="deleteErrorLog('${err.id}')" title="Delete" class="p-2 rounded-lg hover:bg-[#f7768e]/20 text-[#787c99] hover:text-[#f7768e] transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ===================== TIMER =====================
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+    }
+
+    function changeTimerPreset(mins) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerInitial = parseInt(mins, 10) * 60;
+      timerSeconds = timerInitial;
+      document.getElementById('timerToggleBtn').textContent = 'Start';
+      document.getElementById('timerLabel').textContent = mins === '5' ? 'Break' : 'Focus';
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Start';
+      } else {
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'Start';
+            playChime();
+            showToast('Timer complete! Take a quick breather.');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = timerInitial;
+      document.getElementById('timerToggleBtn').textContent = 'Start';
+      updateTimerUI();
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {}
+    }
+
+    // Helpers
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      setDefaultErrorDueDate();
+      initMindMapEvents();
+      switchView('dashboard');
+      updateTimerUI();
+    });
+  </script>
+</body>
+</html>

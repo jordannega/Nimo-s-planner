@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "Subject": {
+      "title": "Subject",
+      "description": "User-created study plan subject (e.g. Physics, Organic Chemistry, Linear Algebra).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Display name (1-40 chars)." },
+        "subtitle": { "type": "string", "description": "Short scope label like Ch. 1-6 (1-30 chars)." },
+        "accentHex": { "type": "string", "description": "Hex color #RRGGBB." },
+        "sourceLabel": { "type": "string", "description": "Optional label describing how it was created (e.g. Mind Map Image, Syllabus)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "subtitle", "accentHex", "createdAt", "updatedAt"]
+    },
+    "SubjectSection": {
+      "title": "SubjectSection",
+      "description": "A chapter/branch inside a user-created subject with its bounded list of topics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "order": { "type": "integer", "description": "Display order index (0-20)." },
+        "title": { "type": "string", "description": "Section title (1-80 chars)." },
+        "tag": { "type": "string", "description": "Tag pill like #Week 1 or #Strategy (1-24 chars)." },
+        "colorHex": { "type": "string", "description": "Branch hex color #RRGGBB." },
+        "side": { "type": "string", "description": "Mind map side.", "enum": ["LEFT", "RIGHT"] },
+        "note": { "type": "string", "description": "Optional focus summary / page range (max 400 chars)." },
+        "topicIds": { "type": "array", "description": "Bounded parallel list of topic IDs (<= 40)." },
+        "topicTitles": { "type": "array", "description": "Bounded parallel list of topic titles (<= 40)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "order", "title", "tag", "colorHex", "side", "topicIds", "topicTitles", "createdAt", "updatedAt"]
+    },
+    "TopicProgress": {
+      "title": "TopicProgress",
+      "description": "Completion status, confidence level, and personal study notes for a curriculum topic.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "completed": { "type": "boolean", "description": "Whether the topic is checked off." },
+        "confidence": { "type": "string", "description": "Self-assessed mastery level.", "enum": ["NONE", "PRACTICING", "MASTERED"] },
+        "note": { "type": "string", "description": "Optional study notes (max 4000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "completed", "confidence", "createdAt", "updatedAt"]
+    },
+    "CustomTopic": {
+      "title": "CustomTopic",
+      "description": "User-authored custom subtopic or practice drill added under a section.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "sectionId": { "type": "string", "description": "Target section identifier." },
+        "title": { "type": "string", "description": "Subtopic or drill label (1-200 chars)." },
+        "completed": { "type": "boolean", "description": "Whether the custom topic is checked off." },
+        "confidence": { "type": "string", "description": "Self-assessed mastery level.", "enum": ["NONE", "PRACTICING", "MASTERED"] },
+        "note": { "type": "string", "description": "Optional study notes (max 4000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "sectionId", "title", "completed", "confidence", "createdAt", "updatedAt"]
+    },
+    "ErrorLog": {
+      "title": "ErrorLog",
+      "description": "Logged missed problem with mistake classification and 3-day redo due date.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "chapter": { "type": "string", "description": "Chapter label (1-100 chars)." },
+        "problem": { "type": "string", "description": "Problem reference (1-100 chars)." },
+        "mistakeType": {
+          "type": "string",
+          "description": "Category of mistake.",
+          "enum": ["Concept Gap", "Algebra / Sign Error", "Formula Forgotten", "Setup / Strategy", "Careless / Time Pressure"]
+        },
+        "dueDate": { "type": "string", "description": "ISO date YYYY-MM-DD for 3-day redo reminder." },
+        "notes": { "type": "string", "description": "Optional explanation and key takeaway (max 2000 chars)." },
+        "resolved": { "type": "boolean", "description": "Whether the missed problem has been redone and resolved." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "chapter", "problem", "mistakeType", "dueDate", "resolved", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/topicProgress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Built-in Calculus topic progress."
+    },
+    "/users/{userId}/customTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/CustomTopic" },
+      "description": "Built-in Calculus custom topics."
+    },
+    "/users/{userId}/errorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ErrorLog" },
+      "description": "Built-in Calculus error logs."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "User-created subjects."
+    },
+    "/users/{userId}/subjects/{subjectId}/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/SubjectSection" },
+      "description": "Sections/branches of a user-created subject."
+    },
+    "/users/{userId}/subjects/{subjectId}/topicProgress/{topicId}": {
+      "schema": { "$ref": "#/entities/TopicProgress" },
+      "description": "Topic progress inside a user-created subject."
+    },
+    "/users/{userId}/subjects/{subjectId}/customTopics/{topicId}": {
+      "schema": { "$ref": "#/entities/CustomTopic" },
+      "description": "Custom topics inside a user-created subject."
+    },
+    "/users/{userId}/subjects/{subjectId}/errorLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ErrorLog" },
+      "description": "Error logs inside a user-created subject."
+    }
+  }
+}

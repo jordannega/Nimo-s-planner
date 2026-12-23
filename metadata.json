@@ -1,0 +1,6 @@
+{
+  "name": "Nimo Plan",
+  "description": "Multi-subject visual study planner that turns mind map screenshots, syllabi, or topics into interactive dashboards, pan-and-zoom mind maps, focus timers, topic notes, and 3-day redo error logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
